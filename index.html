@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Luxury Astrology Kundli</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: black;
+    color: white;
+    text-align: center;
+}
+
+.container {
+    margin-top: 40px;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 10px;
+    border: none;
+}
+
+button {
+    padding: 12px 20px;
+    background: gold;
+    border: none;
+    border-radius: 25px;
+    font-weight: bold;
+}
+
+#result {
+    margin-top: 30px;
+    border: 2px solid gold;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔮 Premium Kundli Generator</h1>
+
+<div class="container">
+    <input type="date" id="dob"><br>
+    <input type="time" id="tob"><br>
+    <input type="text" id="lat" placeholder="Latitude"><br>
+    <input type="text" id="lon" placeholder="Longitude"><br>
+
+    <button onclick="getKundli()">Generate Kundli</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+async function getKundli() {
+
+    const data = {
+        dob: document.getElementById("dob").value,
+        tob: document.getElementById("tob").value,
+        lat: document.getElementById("lat").value,
+        lon: document.getElementById("lon").value
+    };
+
+    const res = await fetch("/kundli", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    if(result.error){
+        document.getElementById("result").innerHTML = "Error: " + result.error;
+        return;
+    }
+
+    let planets = result.data.planets;
+
+    let output = `<h2>Ascendant: ${result.data.ascendant}</h2><h3>Planets:</h3>`;
+
+    for (let p in planets) {
+        output += `<p>${p}: ${planets[p].sign}</p>`;
+    }
+
+    document.getElementById("result").innerHTML = output;
+}
+</script>
+
+</body>
+</html>
